@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Merry Christmas</title>
+<style>
+  body { margin: 0; overflow: hidden; background: black; }
+</style>
+</head>
+<body>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js"></script>
+
+<script>
+/* ===== SCENE ===== */
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 1000);
+camera.position.set(0, 3.5, 8);
+
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+
+/* ===== CÂY THÔNG ===== */
+const treeCount = 7500;
+const treeGeo = new THREE.BufferGeometry();
+const treePos = new Float32Array(treeCount * 3);
+const treeCol = new Float32Array(treeCount * 3);
+
+for(let i=0;i<treeCount;i++){
+  const h = Math.random();
+  const a = Math.random()*Math.PI*2;
+  const r = (1-h)*1.5*Math.random();
+
+  treePos[i*3]   = Math.cos(a)*r;
+  treePos[i*3+1] = h*4.5;
+  treePos[i*3+2] = Math.sin(a)*r;
+
+  treeCol[i*3]   = 0.05;
+  treeCol[i*3+1] = 0.7 - h*0.3;
+  treeCol[i*3+2] = 0.2;
+}
+treeGeo.setAttribute("position", new THREE.BufferAttribute(treePos,3));
+treeGeo.setAttribute("color", new THREE.BufferAttribute(treeCol,3));
+
+const tree = new THREE.Points(
+  treeGeo,
+  new THREE.PointsMaterial({ size:0.05, vertexColors:true })
+);
+scene.add(tree);
+
+/* ===== SAO NOEL ĐẸP ===== */
+function createGlowStar(){
+  const c=document.createElement("canvas");
+  c.width=c.height=256;
+  const ctx=c.getContext("2d");
+  ctx.translate(128,128);
+
+  const g=ctx.createRadialGradient(0,0,10,0,0,120);
+  g.addColorStop(0,"rgba(255,215,0,0.9)");
+  g.addColorStop(1,"rgba(255,215,0,0)");
+  ctx.fillStyle=g;
+  ctx.beginPath();ctx.arc(0,0,120,0,Math.PI*2);ctx.fill();
+
+  ctx.fillStyle="#FFD700";
+  ctx.beginPath();
+  for(let i=0;i<5;i++){
+    ctx.lineTo(Math.cos((18+i*72)*Math.PI/180)*70,-Math.sin((18+i*72)*Math.PI/180)*70);
+    ctx.lineTo(Math.cos((54+i*72)*Math.PI/180)*30,-Math.sin((54+i*72)*Math.PI/180)*30);
+  }
+  ctx.closePath();ctx.fill();
+
+  const t=new THREE.CanvasTexture(c);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true}));
+  s.scale.set(1.6,1.6,1);
+  s.position.set(0,5.05,0);
+  return s;
+}
+const star=createGlowStar();
+scene.add(star);
+
+/* ===== DÂY ĐÈN ===== */
+const bulbCount = 600;
+const bulbGeo = new THREE.BufferGeometry();
+const bulbPos = new Float32Array(bulbCount*3);
+const bulbCol = new Float32Array(bulbCount*3);
+
+for(let i=0;i<bulbCount;i++){
+  const h=i/bulbCount;
+  const angle=h*Math.PI*14;
+  const r=(1-h)*1.4;
+
+  bulbPos[i*3]   = Math.cos(angle)*r;
+  bulbPos[i*3+1] = h*4.5;
+  bulbPos[i*3+2] = Math.sin(angle)*r;
+
+  bulbCol[i*3]   = Math.random();
+  bulbCol[i*3+1] = Math.random();
+  bulbCol[i*3+2] = Math.random();
+}
+bulbGeo.setAttribute("position", new THREE.BufferAttribute(bulbPos,3));
+bulbGeo.setAttribute("color", new THREE.BufferAttribute(bulbCol,3));
+
+const bulbs=new THREE.Points(
+  bulbGeo,
+  new THREE.PointsMaterial({ size:0.12, vertexColors:true })
+);
+scene.add(bulbs);
+
+/* ===== CHỮ ===== */
+function createText(t){
+  const c=document.createElement("canvas");
+  c.width=1024;c.height=256;
+  const ctx=c.getContext("2d");
+  ctx.font="bold 130px 'Brush Script MT',cursive";
+  ctx.fillStyle="#FFD700";
+  ctx.shadowColor="orange";
+  ctx.shadowBlur=30;
+  ctx.textAlign="center";
+  ctx.textBaseline="middle";
+  ctx.fillText(t,512,128);
+
+  const tx=new THREE.CanvasTexture(c);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true}));
+  s.scale.set(6,1.5,1);
+  s.position.set(0,5.7,0);
+  return s;
+}
+const textSprite=createText("Merry Christmas");
+scene.add(textSprite);
+
+/* ===== TUYẾT NHIỀU MÀU ===== */
+const snowCount=3000;
+const snowGeo=new THREE.BufferGeometry();
+const snowPos=new Float32Array(snowCount*3);
+const snowCol=new Float32Array(snowCount*3);
+
+for(let i=0;i<snowCount;i++){
+  snowPos[i*3]=(Math.random()-0.5)*8;
+  snowPos[i*3+1]=Math.random()*7;
+  snowPos[i*3+2]=(Math.random()-0.5)*8;
+
+  snowCol[i*3]=Math.random();
+  snowCol[i*3+1]=Math.random();
+  snowCol[i*3+2]=Math.random();
+}
+snowGeo.setAttribute("position",new THREE.BufferAttribute(snowPos,3));
+snowGeo.setAttribute("color",new THREE.BufferAttribute(snowCol,3));
+
+const snow=new THREE.Points(
+  snowGeo,
+  new THREE.PointsMaterial({size:0.045,vertexColors:true})
+);
+scene.add(snow);
+
+/* ===== ANIMATE ===== */
+function animate(){
+  requestAnimationFrame(animate);
+
+  tree.rotation.y+=0.0015;
+  bulbs.rotation.y+=0.003;
+  textSprite.rotation.y+=0.02;
+
+  star.material.rotation+=0.01;
+  star.material.opacity=0.7+Math.sin(Date.now()*0.004)*0.3;
+
+  const c=bulbGeo.attributes.color.array;
+  for(let i=0;i<bulbCount;i++){
+    c[i*3]=Math.abs(Math.sin(Date.now()*0.002+i));
+    c[i*3+1]=Math.abs(Math.sin(Date.now()*0.003+i));
+    c[i*3+2]=Math.abs(Math.sin(Date.now()*0.004+i));
+  }
+  bulbGeo.attributes.color.needsUpdate=true;
+
+  const s=snowGeo.attributes.position.array;
+  for(let i=0;i<snowCount;i++){
+    s[i*3+1]-=0.03;
+    if(s[i*3+1]<0)s[i*3+1]=7;
+  }
+  snowGeo.attributes.position.needsUpdate=true;
+
+  renderer.render(scene,camera);
+}
+animate();
+
+/* ===== RESIZE ===== */
+addEventListener("resize",()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+
+</body>
+</html>
